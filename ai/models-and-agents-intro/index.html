@@ -1,0 +1,416 @@
+<!DOCTYPE HTML>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Mine of Information - </title>
+    <link rel="stylesheet" type="text/css" href="/assets/css/coderay.css">
+    <link rel="stylesheet" type="text/css" href="/assets/css/stylesheet.css">
+    <link type="application/atom+xml" title="Mine of Information" rel="alternate" href="/atom.xml"> 
+
+    <meta name="generator" content="nanoc 4.12.15"> 
+    <meta name="author" content="Simon Kitching"> 
+  </head>
+  <body>
+    <section id="header">
+      <span class='title'>The Mine of Information</span> <span class='desc'>(Nuggets of Programming and Linux)</span>
+    </section>
+    <div id="main">
+      <section id='navpane'>
+        <section>
+  <ul id="navicons">
+      <li class="nav">
+      <a href="/" title="Home"><img src="/assets/images/Home.png"></a>
+      <a href="/archives/" title="Archives"><img src="/assets/images/Calendar.png"></a>
+      <a href="/site/welcome" title="E-Mail"><img src="/assets/images/Envelope.png"></a>
+      <a href="/atom.xml" title="Subscribe Feed"><img src="/assets/images/RSS.png"></a>
+      </li>
+  </ul>
+</section>
+
+<section>
+  <h1>About</h1>
+  <ul id="about">
+    <li>
+      <a href="/site/welcome">Welcome</a>
+    </li>
+  </ul>
+</section>
+
+<section>
+<h1>Recent Posts</h1>
+  <ul id="recent_posts">
+    
+      <li class="post">
+        <a href="/2023/12/monorepos/">Monorepos and Polyrepos</a>
+      </li>
+    
+      <li class="post">
+        <a href="/2023/12/httpapis/">HTTP APIs, REST APIs, and Others</a>
+      </li>
+    
+      <li class="post">
+        <a href="/2023/09/biden/">Biden on Democracy</a>
+      </li>
+    
+      <li class="post">
+        <a href="/2023/09/tech-breadth/">Maintaining Technical Depth</a>
+      </li>
+    
+      <li class="post">
+        <a href="/2023/08/vpns/">The Uselessness of Consumer VPNs</a>
+      </li>
+    
+      <li class="post">
+        <a href="/2023/06/microservices/">Some Aspects of Implementing Microservices..</a>
+      </li>
+    
+      <li class="post">
+        <a href="/2023/06/dtest-evolution-scrum-monad/">DDD, Architecture patterns, and More..</a>
+      </li>
+    
+      <li class="post">
+        <a href="/2023/05/testing/">Should Unit Tests Verify Requirements Only?</a>
+      </li>
+    
+  </ul>
+</section>
+
+<section>
+  <h1>Categories</h1>
+  <ul id="categories">
+    
+      <li class="catlink">
+        <a href='/category/Architecture/'>Architecture</a>
+      </li>
+    
+      <li class="catlink">
+        <a href='/category/BigData/'>BigData</a>
+      </li>
+    
+      <li class="catlink">
+        <a href='/category/Cloud/'>Cloud</a>
+      </li>
+    
+      <li class="catlink">
+        <a href='/category/Cryptography/'>Cryptography</a>
+      </li>
+    
+      <li class="catlink">
+        <a href='/category/Git/'>Git</a>
+      </li>
+    
+      <li class="catlink">
+        <a href='/category/Infrastructure/'>Infrastructure</a>
+      </li>
+    
+      <li class="catlink">
+        <a href='/category/Java/'>Java</a>
+      </li>
+    
+      <li class="catlink">
+        <a href='/category/Links/'>Links</a>
+      </li>
+    
+      <li class="catlink">
+        <a href='/category/Linux/'>Linux</a>
+      </li>
+    
+      <li class="catlink">
+        <a href='/category/Network/'>Network</a>
+      </li>
+    
+      <li class="catlink">
+        <a href='/category/OSGi/'>OSGi</a>
+      </li>
+    
+      <li class="catlink">
+        <a href='/category/Off-topic/'>Off-topic</a>
+      </li>
+    
+      <li class="catlink">
+        <a href='/category/OpenWRT/'>OpenWRT</a>
+      </li>
+    
+      <li class="catlink">
+        <a href='/category/Programming/'>Programming</a>
+      </li>
+    
+      <li class="catlink">
+        <a href='/category/Security/'>Security</a>
+      </li>
+    
+      <li class="catlink">
+        <a href='/category/Site/'>Site</a>
+      </li>
+    
+  </ul>
+</section>
+
+
+      </section>
+  
+      <section id='content'>
+        <p>== tailscale</p>
+
+<p>VPN software (and company) that allows you to build a “private network” on top of internet UDP.</p>
+
+<p>Unlike other VPNs, it tries to avoid any central hubs, instead passing data directly between
+connected systems - a kind of “mesh network”. It uses Wireguard to manage each peer-to-peer
+connection. The tailscale company provides servers that manage the “connection metadata” -
+their DERP (Detour Encrypted Routing Protocol) servers.</p>
+
+<p>Tailscale also have very sophisticated solutions for dealing with NAT; in most cases their
+software can set up peer-to-peer channels even when both systems are behind NAT. They use
+a bunch of tricks to work around NAT, but as a fallback data can be relayed via DERP. In
+fact, connections often start off relayed via DERP while “nat bypass discovery” is in
+progress, in order to reduce connection latency. Once a proper bypass solution has been
+discovered, the peers switch over to that transparently.</p>
+
+<p>A tailscale network is “per user”; the software runs on a system but each user of
+that system authenticates and is then able to access a specific “ACL” which controls
+which addresses within the tailscale network (tailnet) they are able to connect to.
+Login is via SSO for any supported IdP.</p>
+
+<p>Some nodes can be tagged as “exit nodes” which route traffic out to addresses that
+are not within the tailscale network.</p>
+
+<p>A tailscale account is needed but there is a generous “free tier” (up to 6 users,
+3 distinct ACLs).</p>
+
+<p>Tailscale usecases include setting up networks on which k8s clusters, CI/CD pipelines,
+and other resources live. Or making services you self-host easily accessible from
+all your devices (and devices of other users on your network) regardless of where
+those devices are. Or connecting your extended family’s devices so you can provide
+remote support from any of your devices anywhere. Once a user is “authenticated”
+to tailscale, they get network access to all resources in their ACL group.</p>
+
+<p>If you need to access multiple ports on one central server from multiple devices
+and that server has a public IP address then you probably just want Wireguard.
+Similarly, if you want access to other addresses on an internal network that
+that server can reach, you probably want wireguard + network forwarding.
+But if that target server is behind NAT, or behind a firewall that you cannot
+or don’t want to open ports on then you might find Tailscale easier. And if
+you want to access multiple servers from multiple clients (particularly 
+mobile clients) then tailscale will make that easy and fast and secure.</p>
+
+<p>Addresses have two categories: “permanent” and “transient”. Transient addresses are
+useful for things such as short-lived containers; the system registers with tailscale
+on startup. Tailscale charges for such usage (1000 minutes per month free on the personal
+plan).</p>
+
+<p>https://tailscale.com/blog/how-nat-traversal-works</p>
+
+<p>== jetbrains</p>
+
+<p>https://www.jetbrains.com/help/idea/faq-about-remote-development.html#advantages_of_remote_dev
+ap-southeast-2
+The “server” component is a normal IDEA instance. The “client” part is a special “thin” application.
+The client needs to match the server version; therefore JetBrains doesn’t provide any easy way to
+download the client manually. Instead you use a “gateway” application which connects to a remote
+system and checks which IDE is installed then launches the matching local client (downloading it
+automatically if missing). The gateway goes one step further in that it can also download the
+<em>server</em> component and install it on the target system; this requires the target system to have
+internet access to JetBrain’s software repositories. For environments where the target doesn’t
+have access to the internet, then either you pre-install IDEA and the client is chosen to match,
+or you effectively host a partial mirror of JetBrain’s software repos and then configure the Gateway
+with the URLs to this mirror - and then the Gateway can force-install onto servers as needed.
+When the target env is a container, the “pre-install” step can be built into the container
+creation script.</p>
+
+<p>This “orchestrate install of IDE on server from client” also works well with the
+licensing approach. To use IDEA Ultimate on a server, the client system
+(running JetBrains Gateway/Client) needs to have a license for Ultimate. When
+the client does not have a license, only community-edition can be installed by
+Gateway on the server.</p>
+
+<p>If you prefer, you can manually start the intellij server in “headless remote mode”
+via:
+  “$(installdir)/bin/remote-dev-server.sh run /path/to/project”
+This outputs a connection-url (like code-with-me does) which you can then enter
+into Jetbrains Gateway under “connect to a running IDE”.
+<a href="https://www.jetbrains.com/help/idea/remote-development-a.html#gateway">https://www.jetbrains.com/help/idea/remote-development-a.html#gateway</a></p>
+
+<p>https://coder.com/docs/admin/templates/extending-templates/jetbrains-preinstall</p>
+
+<p>Server:
+https://data.services.jetbrains.com/products/releases?code=IU&amp;majorVersion=2026.1&amp;latest=true
+==&gt; linux: https://download.jetbrains.com/idea/idea-2026.1.tar.gz</p>
+
+<p>Client:
+https://download-cdn.jetbrains.com/idea/gateway/JetBrainsGateway-2026.1.tar.gz</p>
+
+<p>Ah, but you can download the client:</p>
+
+<ul>
+  <li>go to https://www.jetbrains.com/idea/download/other/
+=&gt; gives you the “build number” eg 261.22158.277</li>
+  <li>https://download.jetbrains.com/idea/code-with-me/JetBrainsClient-{build-number}.tar.gz</li>
+</ul>
+
+<p>https://download.jetbrains.com/idea/code-with-me/JetBrainsClient-261.22158.277.tar.gz</p>
+
+<p>https://youtrack.jetbrains.com/articles/SUPPORT-A-2104/How-to-set-up-remote-development-in-an-air-gapped-environment</p>
+
+<p>https://coder.com/docs/admin/templates/extending-templates/jetbrains-preinstall
+https://docs.cnb.build/en/workspaces/jetbrains.html#2-configure-dockerfile</p>
+
+<p>According to the following FAQ entry, gateway can be configured with the path to an
+existing IDE on the target server.
+https://www.jetbrains.com/help/idea/faq-about-remote-development.html#register_backend</p>
+
+<blockquote>
+  <p>Since version 221.5481, you can manually register an existing backend IDE on the remote server and make it visible for the Gateway. Installed IDE will appear in the list of available builds.</p>
+</blockquote>
+
+<p>Registration must be done on the remote server itself after installation. Run this in $install/bin:
+&gt; remote-dev-server.sh registerBackendLocationForGateway</p>
+
+<p>== AI Coding Agentic</p>
+
+<p>https://www.youtube.com/watch?v=uu4sf8z9n8c
+https://www.youtube.com/watch?v=I82j7AzMU80</p>
+
+<ul>
+  <li>tokens</li>
+  <li>harness - wiring between your env and the model
+    <ul>
+      <li>provided by the IDE</li>
+      <li>“tools” -&gt; things the AI can issue commands to eg
+        <ul>
+          <li>browser: interact with webbrowser</li>
+          <li>edit: edit files on local disk</li>
+          <li>execute: execute applications on your macine</li>
+          <li>read: read files on local disk</li>
+          <li>search: search files on local disk</li>
+          <li>todo: manage and track todo items (in IDE)</li>
+          <li>agent: delegate to other agents (MCP servers)
+But harness can also mean “a set of constraints on the model” in the way a horse harness “constrains a horse”:
+(https://martinfowler.com/articles/harness-engineering.html)</li>
+        </ul>
+      </li>
+    </ul>
+  </li>
+  <li>model - AI model eg Claude Sonnet, Claude Opus, GPT
+    <ul>
+      <li>“thinking effort”</li>
+    </ul>
+  </li>
+  <li>prompt - a question/command/clarification. Multiple prompts will be issued during a “chat session” and all prompts (the current one and previous prompts) are part of the “chat context, ie affect the responses that the AI will generate to later prompts. Context is not preserved across chat sessions. There is also a maximum amount of context supported (varies by model); older context gets discarded. Current models typically support 100k to 1m tokens in the context; when the available context reaches the limit typically the oldest context is discarded to make way for new. Some models designed for “local execution” even go as low as a few thousand tokens in the context. Note that more context is not always better; it can make the model run slower as it has to include all that data and can sometimes cause it to act similarly to a “distracted” human.</li>
+  <li>context
+    <ul>
+      <li>the set of information the AI model has access to which is “related to the current
+chat session”. This includes all previous prompts in the session - ie the initial
+question/command and any “clarifications” the user makes during interaction with
+the model. It also includes information that has been explicitly given to the model
+by the user (via the harness), eg as a result of the user saying “read file foo now”.
+And it includes information that the model has requested the harness to give it, eg
+the user says “what kind of application is in this current directory” so the AI</li>
+    </ul>
+  </li>
+</ul>
+
+<p>Models don’t work with “natural language” directly. Instead, each sequence of words is mapped to a sequence of “tokens”. Each token is an array of integers (a “vector”). Some words (eg “bird”) may map directly to a single vector. In other cases, a set of words may map to a single vector - eg “my name” may map to a vector which represents (name + 1st-person-possessive-flag) while “your name” may map to (name + second-person-possessive-flag). Phrases such as “the history of England” might map to two tokens (history) and (England+possessive) or might even map to a single token. In some cases, a word might even map to multiple tokens - eg one for each syllable. How tokenization is done is model-specific and is a significant factor in the effectiveness of a model. Tokenization is applied to all kinds of inputs:
+* the training data that the model was build with
+* the prompts a user gives it
+* the context info that a model receives (eg by reading local files or internet pages)
+Tokenisation is reversable; a model generates “a set of tokens” as its output and these need to be converted back into natural language before presenting it to a user.</p>
+
+<p>Some models work with inputs other than text, for example those specializing in image or video processing. These still do something similar, turning graphical features of their input into “tokens” - for example “horizontal line” or “elliptical arc”. Here the “tokenization” algorithm needs to turn an array of pixel values into such “graphical primitives” in order for the model to start its analysis and detect correlations.</p>
+
+<p>Training an LLM is done by taking a vast amount of input, tokenizing it all, and leaving the model to detect correlations between tokens in its input. It may, for example, detect that the sequence of tokens representing “King Henry the Fifth” often occurs near the sequence of tokens representing “the history of England”. Later, when a prompt about “history of England” is received, it will then output info about “King Henry”. This is called “unsupervised learning” - one kind of “machine learning” and is extensively used in the family of Artificial Intelligence algorithms called “large language models” (LLMs). The result of training is a huge table of numbers representing how various tokens, or sequences of tokens, were seen to occur relative to other tokens. A model is, at its core, a combination of “tokenization algorithm”, this table of correlations, and an algorithm for choosing which “correlated tokens” should be chosen given the “current context” (the current prompt, previous prompts, and other data added to the context such as the contents of files or web-pages). It’s astounding that such a simple concept can produce systems that seem to have intelligence - but there really is no “thinking” happening, it’s just finding “the set of tokens which best match the correlation patterns detected in the training data during the training phase”.</p>
+
+<p>As noted in the video by Theo, an AI model just generates text. In order to “do” things, the harness informs it at startup of a “list of tools available”, for example “shell call” or “read-file” or “write-file”. The model can generate a response in some kind of syntax such as <shell>somecommand</shell>; the harness detects this in the response and rather than just showing you (the user) that text it <em>runs that command</em> - either immediately, or after asking you depending on how you configured that particular “tool”. The “generate tool operation with params” is part of the AI model; the “execute tool command” is part of the harness. The harness then adds the text output of the tool to the “chat context” and sends a prompt such as “continue given new context” to the model. The model can then try to re-answer the original prompt given the newly available information.</p>
+
+<p>Note that some harnesses support “auto-loading context” whenever a chat is started at a particular location. For example, “claude code” is a commandline-based code assistant; when a session is started in a directory that contains a file named “claude.md”, the harness adds the content of that file to the chat context before the first prompt is even asked.</p>
+
+<p>A prompt will cause the AI to investigate using available tools, and to create a TODO list for your approval. Reading files will place them in the Context (ie the AI can expand its context itself) but you can also add data to the Context explicitly by “attaching” files, git repos, etc.</p>
+
+<p>Prompts are a part of the context.</p>
+
+<p>Not all model output becomes part of the context; saying “reformat all files in this directory” doesn’t put the contents of those files into the context. Saying “give me a 100 word summary of document foo.pdf” will not put the whole document into the context - but may put the <em>summary</em> into the context. Data put into the context may act as a “prompt injection” (see later).</p>
+
+<p>Public AIs may “boot” each chat-session by loading into the context a set of company “instructions” that constrain the AI’s output, eg to prevent it from making suggestions that are not legally applicable.</p>
+
+<p>Rather than just discarding old context when the window is full, another option is for the model to itself build a “summary” of a chunk of context, and
+replace that chunk with its summary. This will of course lose some details but frees up space while keeping at least a general grasp on the original
+purpose of that chunk. This may be done automatically, or explicitly at the user’s command. This is known as “context compaction”.</p>
+
+<ul>
+  <li>Agent Skills
+    <ul>
+      <li>it can sometimes be useful to package up a block of data for the context as a “loadable module” that can be added to a chat-session when doing relevant
+tasks. These “bundles” are called “agent skills”; this is a pretty new concept (as of 2026) but is developing fast. A place where agent skill bundles are
+stored and can be downloaded from is often called an “agent skill marketplace”. This doesn’t replace the MCP protocol, but often builds on top of it
+(helps the model use MCP servers effectively). A skill consists of a primary file (skill.md) which gets loaded into the chat session context, and a set
+of optional files that the AI can load into context if it needs them.</li>
+    </ul>
+  </li>
+  <li>MCP (Model Context Protocol)
+The concept of “tools” provided by a Harness has been described above. MCP is a specification for a kind of “generic tool” interface; a harness can be told about available “MCP servers” and the model can then generate output which causes the harness to communicate with the appropriate MCP server. Examples of things that an MCP server may provide access to are:
+    <ul>
+      <li>read files from a git repository</li>
+      <li>read messages from a chat-server (eg Slack, MS-Teams)</li>
+      <li>execute SQL statements against a database</li>
+    </ul>
+
+    <p>Because MCP relies on a network protocol from a client to a standalone process (server):
+* the client can be in any language, ie the same MCP server can work with clients written in go, python, javascript, kotlin, etc.
+* the server can never crash the client
+* the server can be “remote”
+This leads to a reuseable “plugin/extension” approach.</p>
+
+    <p>The MCP server needs to be configured appropriately - for example with credentials for the database or chat-server it is connecting to.
+The configuration can also limit what the system can access, eg a “filesystem access” server may be configured to support only reading
+and writing to specific filesystem paths.</p>
+
+    <p>Note that things like MCP servers and agent skills bring significant security concerns. Given an AI model which has access to your local
+browser (eg via MCP) and filesystem, and “skills” that can affect an AI model’s actions, it is entirely possible for example to trick a model into
+exporting your browser passwords to a local file, then posting that local file to some remote server. The MCP protocol does have a
+“permissions” system where user approval can be required for actions, but it’s very common for users to “enable all” in order to
+reduce the number of approvals they need to give…
+https://julsimon.medium.com/why-mcps-disregard-for-40-years-of-rpc-best-practices-will-burn-enterprises-8ef85ce5bc9b</p>
+
+    <p>MCP isn’t the only way to give a model access to external data; the simplest is to register “commandline apps” with the harness; defining a “list files tool” as “exec ls -l” may be more effective than integrating the harness with an “MCP filesystem server”.</p>
+  </li>
+  <li>
+    <p>Instructions</p>
+  </li>
+  <li>Re training: as noted, training an LLM model results in a huge “table of token correlations”. This is the core of the model. It doesn’t change after training, ie the model doesn’t ever “learn” or “improve” until training is repeated. Training is usually done in a huge datacenter on thousands of machines for hours or days, and involves reading huge amounts of “training data”; it’s therefore an expensive task. Fortunately, <em>using</em> the model is far simpler, requiring just a decent system capable of parallel processing of data; general-purpose CPUs are not very good at that but fortunately GPUs are - and these days GPUs are designed with not only graphics processing but also model evaluation in mind. Large models may require multiple high-class GPUs but simpler models can run fine on the integrated GPU modules of laptop or even mobile phone chips. As noted, a model doesn’t learn - its table of correlations isn’t updated as a user interacts with it. What does get updated is the chat-session-context, ie a model can be considered to “learn” as the current context gets filled with relevant data. However contexts are transient; they exist only for minutes or hours. When the next chat-session starts, the model is back to its original “plain” behaviour.</li>
+</ul>
+
+<p>Important: there are many types of Artificial Intelligence, and Large Language Models are only one. Some other kinds of AI do support “learning” as they interact - but as far as I know all of the “AI” that we encounter as developers or plain “users” are currently LLMs.</p>
+
+<ul>
+  <li>Prompt Injection
+– where some system that is just intended to provide “supporting data for decisions” (context) instead provides “malicious instructions”.
+– while MCP servers and tools are generally intended just to provide “data”, the “chat session context” doesn’t separate “data” from “instructions”
+   this can sometimes be useful, eg skills deliberately bundle “instructions” to guide a model.
+   but it can sometimes be malicious.</li>
+</ul>
+
+<p>Context Engineering: in earlier work with LLMs, a common approach was to pre-load the context with
+lots of information that “might be relevant” so the model didn’t have to fetch it later. However it
+has been found that this leads to poor results. The current approach is to keep preloading of information
+relatively light - yes, stuff that will definitely be needed, but no to stuff that “might be needed”.
+The model can then use tools to pull in info as it thinks best, together with some hints from the
+user. This careful control of the context is called “context engineering” - nothing really
+unexpected; it does require more care than the earlier “dump it all in” approach though it is easier
+in some ways as the model itself fetches what it needs. This does rely on good tools for the
+model to rely on. https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agentss</p>
+
+<p>When “standard instructions” are repeatedly loaded into each session, these can potentially be
+“pre-tokenised” ie the tokenised version can be cached and loaded rather than the raw text in
+order to make chat session initialisation faster.</p>
+
+<p>ai vs agent: really, an “agent” is just an AI model with a bunch of tools. Those tools are what
+allows it to “act on its environment” which is the definition of an agent.</p>
+
+      </section>
+    </div>
+    <section id="footer">
+      <p>Copyright &copy; 2026 - Simon Kitching</p>
+    </section>
+  </body>
+</html>
